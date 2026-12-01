@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imagine Before You Stop</title>
+<meta name="description" content="Imagine Before You Stop: onboard plan imagination for humanoid safety. Rolling the policy's plan forward inside a map from the robot's own depth sensors predicts collisions far better and interrupts the robot far less.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=202612010001">
+</head>
+<body>
+
+<header class="hero">
+  <p class="venue">IEEE-RAS Humanoids 2026 Workshop &middot; From Capability to Assurance: Trustworthy Humanoid Systems &middot; Poster</p>
+  <h1>Imagine Before You Stop</h1>
+  <p class="subtitle">Onboard Plan Imagination for Humanoid Safety</p>
+  <p class="authors">
+    <span><a href="https://promit7473.github.io/">Meraj Hossain Promit</a><sup>1,&sect;</sup></span>
+    <span><a href="https://hiratrahi.com/">Hirat Rahman Rahi</a><sup>2,&sect;</sup></span>
+    <span><a href="https://scholar.google.com/citations?user=j8XhiIEAAAAJ&amp;hl=en">Sejuti Rahman</a><sup>3</sup></span>
+  </p>
+  <p class="affils">
+    <span><sup>1</sup>University of Dhaka, Bangladesh</span>
+    <span><sup>2</sup>Dept. of Computer Science, Illinois Wesleyan University, USA</span>
+    <span><sup>3</sup>New Uzbekistan University, Uzbekistan</span>
+    <span><sup>&sect;</sup>Equal contribution</span>
+  </p>
+  <div class="buttons">
+    <a class="btn" href="Imagine_Before_You_Stop.pdf">Paper (PDF)</a>
+    <a class="btn primary" href="#overview-video">Presentation Video</a>
+    <a class="btn" href="#examples">Roll-out Clips</a>
+    <a class="btn" href="#bibtex">BibTeX</a>
+  </div>
+</header>
+
+<main>
+
+<section id="overview-video" class="overview-video">
+  <div class="video-frame">
+    <video controls playsinline preload="metadata" poster="videos/overview_ws8.jpg?v=202612010001">
+      <source src="videos/overview_ws8.mp4?v=202612010004" type="video/mp4">
+    </video>
+  </div>
+  <p class="caption"><b>2-minute workshop presentation.</b> Narrated overview of <b>Imagine</b> for the IEEE-RAS Humanoids 2026 Workshop (<i>From Capability to Assurance: Trustworthy Humanoid Systems</i>).</p>
+</section>
+
+<section class="teaser">
+  <figure><img src="figures/fig_teaser.webp?v=202611300001" alt="One state, four intervention options" loading="eager">
+  <figcaption><b>One state, four intervention options.</b> (a) A simulated Unitree G1 holds a hammer; its next 2 s of
+  plan walk it into the table. (b) From the same state, following the plan presses the hip into the table; slowing,
+  holding the legs or stopping does not. (c) Imagine's calibrated risks, from a model that never saw this operator: it
+  flags the plan and picks hold legs, which avoids the contact and keeps the arms working.</figcaption></figure>
+</section>
+
+<section>
+  <h2>Abstract</h2>
+  <p>A humanoid using a tool works centimetres from tables, so a safety monitor that sees only the current clearance
+  cannot tell a useful reach from a plan that drives the hip into the table edge. We present <b>Imagine</b>, a monitor
+  that turns the policy's action chunk into its geometric consequences: it rolls the whole body and the held tool forward
+  under the plan and three graded alternatives (slow, hold the legs, stop) inside a map built from onboard depth, and
+  learns a calibrated risk for each option from simulated outcomes. On scenes with moved tables it never saw, Imagine
+  predicts hazards with 0.836 AUROC, against 0.694 for current clearance, 0.630 for the robot state and 0.607 for the raw
+  commands given to the same classifier, so the gain comes from the imagined geometry. A single head camera reaches
+  0.833. At an equal unsafe rate it interrupts the robot in 26% of decisions instead of 66%. On roll-outs of the ACT
+  policy itself it ranks body-contact hazards at 0.896 AUROC, and a 50 Hz standoff filter on a head-camera map cuts the
+  policy's unsafe episodes from 29.6% to 19.0%.</p>
+  <div class="stats">
+    <div class="stat"><span class="num">0.836</span><span class="lbl">AUROC for a hazard within 2 s, against 0.694 for the current clearance</span></div>
+    <div class="stat"><span class="num">26% vs 66%</span><span class="lbl">decisions interrupted at the same unsafe rate</span></div>
+    <div class="stat"><span class="num">0.896</span><span class="lbl">body-contact AUROC on the policy's own plans</span></div>
+    <div class="stat"><span class="num">29.6% &rarr; 19.0%</span><span class="lbl">unsafe episodes in closed loop with the onboard-map standoff filter</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Method</h2>
+  <figure><img src="figures/fig_method.webp?v=202611300001" alt="Method overview" loading="lazy">
+  <figcaption><b>Imagine at the state above.</b> Onboard depth and LiDAR form a 2 cm distance grid. The plan and each
+  graded alternative are rolled forward kinematically, and the swept clearance of every body group, with the robot state,
+  feeds each option's calibrated risk model; a rule chooses the least disruptive safe option (here: hold legs). All values
+  shown are real outputs.</figcaption></figure>
+  <ul class="facts">
+    <li><b>Robot and stack:</b> Unitree G1 with dexterous hands in MuJoCo, a learned whole-body controller, HumanoidToolBench tasks (IceBreak, BallMove, BallRetrieve), the benchmark's released ACT policy.</li>
+    <li><b>Sensing:</b> simulated encoders, IMU, head and wrist depth cameras and LiDAR with noise models; the robot removes its own body from the depth.</li>
+    <li><b>Hazards:</b> body or hand contact above 100 N, tilt beyond 15&deg;, pelvis below 0.55 m, or a tool drop, within 2 s.</li>
+  </ul>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <figure><img src="figures/fig_imagine_vs_read.webp?v=202612010003" alt="AUROC per monitor" loading="lazy">
+  <figcaption><b>Imagining against reading the plan.</b> Continue AUROC of each monitor with the same classifier, folds
+  and labels: Imagine is highest in every setting, and appending the raw commands brings no measurable gain.</figcaption></figure>
+  <figure><img src="figures/fig_economy.webp?v=202612010002" alt="Intervention economy" loading="lazy">
+  <figcaption><b>Intervention economy across intervention prices.</b> (a) Share of decisions with an intervention and (b) resulting unsafe outcomes across 3,770 held-out moved-table decisions. At <i>p</i> = 0.2, Imagine matches current clearance at 13.6% unsafe while intervening in 26% of decisions instead of 66%; at <i>p</i> = 0.5, all four baselines collapse to 23.1% unsafe while Imagine holds unsafe outcomes to 16.3%.</figcaption></figure>
+</section>
+
+<section id="examples">
+  <h2>Same state, different futures</h2>
+  <p class="lead">Each example starts from one recorded state and simulates the four options; labels show the simulated
+  outcome. These branches are how the training labels are made.</p>
+  <div id="examples-list"></div>
+</section>
+
+<section id="bibtex">
+  <h2>BibTeX</h2>
+  <pre class="bib">@inproceedings{promit2026imagine,
+  title     = {Imagine Before You Stop: Onboard Plan Imagination for Humanoid Safety},
+  author    = {Promit, Meraj Hossain and Rahi, Hirat Rahman and Rahman, Sejuti},
+  booktitle = {IEEE-RAS Humanoids 2026 Workshop: From Capability to Assurance: Trustworthy Humanoid Systems},
+  year      = {2026}
+}</pre>
+</section>
+
+</main>
+
+<footer>
+  <p>This research used the GPU computing resources of the IDROCK AI Lab at New Uzbekistan University (Tashkent, Uzbekistan).</p>
+</footer>
+
+<script src="examples.js?v=202611300001"></script>
+<script src="player.js?v=202611300001"></script>
+</body>
+</html>
